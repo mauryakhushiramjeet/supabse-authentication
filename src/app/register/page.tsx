@@ -4,17 +4,22 @@ import React, { useState } from "react";
 import { supabase } from "../utils/supabase/client";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
+import { json } from "stream/consumers";
 
 interface FormData {
   name: string;
   email: string;
   password: string;
+  adderss: string;
+  phone: string;
 }
 const Signup = () => {
   const [formData, setFormData] = useState<FormData>({
     name: "",
     email: "",
     password: "",
+    adderss: "",
+    phone: "",
   });
   const router = useRouter();
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -24,7 +29,6 @@ const Signup = () => {
     e.preventDefault();
 
     try {
-      // 1️⃣ Sign up the user
       const { data: authData, error: authError } = await supabase.auth.signUp({
         email: formData.email,
         password: formData.password,
@@ -34,40 +38,17 @@ const Signup = () => {
         toast.error(authError.message);
         return;
       }
+      console.log(authData);
 
-      const userAuthId = authData?.user?.id;
-
-      if (!userAuthId) {
-        toast.error("Failed to get user ID. Please try again.");
-        return;
-      }
-
-      const { data: profileData, error: profileError } = await supabase
-        .from("profile")
-        .upsert(
-          {
-            user_id: userAuthId,
-            name: formData.name,
-            email: formData.email,
-          },
-          { onConflict: "user_id" }
-        )
-        .select();
-
-      if (profileError) {
-        console.log("Failed to save profile:", profileError.message);
-        toast.error(profileError.message);
-        return;
-      } else {
-        console.log("Profile saved successfully:", profileData);
-      }
-
+      toast.success(`Please verify email on ${formData.email}`);
+      const userInfo = {
+        name: formData.name,
+        phone: formData.phone,
+        address: formData.adderss,
+      };
+      localStorage.setItem("userInfo", JSON.stringify(userInfo));
       router.push("/login");
-      toast.success(
-        `Verification email sent to ${formData.email}. Please verify your email.`
-      );
     } catch (err) {
-      // 4️⃣ Catch any unexpected errors
       console.error("Unexpected error during signup:", err);
       toast.error("Something went wrong. Please try again later.");
     }
@@ -106,7 +87,30 @@ const Signup = () => {
             />
           </div>
 
-          {/* Password */}
+          <div>
+            <label className="block text-sm font-medium mb-1">Address</label>
+            <input
+              type="text"
+              name="adderss"
+              value={formData.adderss}
+              onChange={handleChange}
+              placeholder="Enter your address"
+              className="w-full p-2 border border-[#3185b9] rounded-lg focus:outline-none  outline-none text-sm"
+              required
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium mb-1">Phone</label>
+            <input
+              type="text"
+              name="phone"
+              value={formData.phone}
+              onChange={handleChange}
+              placeholder="Enter your phone number"
+              className="w-full p-2 border border-[#3185b9] rounded-lg focus:outline-none  outline-none text-sm"
+              required
+            />
+          </div>
           <div>
             <label className="block text-sm font-medium mb-1">Password</label>
             <input

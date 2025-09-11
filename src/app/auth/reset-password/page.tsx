@@ -7,18 +7,26 @@ import { toast } from "react-toastify";
 const ResetPassword = () => {
   const [password, setPassword] = useState<string>("");
   const [confirmPassword, setConfirmPassword] = useState<string>("");
+
   const router = useRouter();
+ 
   const handleReset = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     try {
+      if (password != confirmPassword) {
+        toast.error("Password no matched");
+        return;
+      }
       const { data, error } = await supabase.auth.updateUser({
         password: password,
       });
       if (error) {
+        console.log(error);
         toast.error(error.message);
       } else {
         toast.success("Password updated successfully!");
         router.push("/login");
+        console.log(data);
       }
     } catch (error) {
       console.log(error);

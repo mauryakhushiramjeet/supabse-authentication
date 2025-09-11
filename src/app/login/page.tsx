@@ -5,6 +5,7 @@ import Link from "next/link";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
 import Cookies from "js-cookie";
+import { userInfo } from "os";
 
 const LoginPage = () => {
   const [loginError, setLoginError] = useState<string>("");
@@ -19,13 +20,15 @@ const LoginPage = () => {
   };
   const authToken = localStorage.getItem("sb-ljxeesotimoumaqfolac-auth-token");
   const data = authToken ? JSON.parse(authToken) : null;
+  const supabaseToken = data?.access_token;
+  // useEffect(() => {
+  //   const token = data?.access_token;
+  //   console.log("token is", token);
+  //   if (token) {
+  //     Cookies.set("supatoken", token);
+  //   }
+  // }, [data]);
 
-  useEffect(() => {
-    const token = data?.access_token;
-    if (token) {
-      Cookies.set("supatoken", token);
-    }
-  }, [data]);
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     try {
@@ -33,15 +36,52 @@ const LoginPage = () => {
         email: formData.email,
         password: formData.password,
       });
-      console.log(data);
-      console.log(error);
+      
+      if(error){
+        toast.error(error.message)
+        return
+      }
+      const userDetail = localStorage.getItem("userInfo");
+      const UserInfo = userDetail ? JSON.parse(userDetail) : null;
+      // console.log("email varified", data.user?.user_metadata.email_verified);
       if (data.user?.user_metadata.email_verified) {
+        const { data: isProdileExist } = await supabase
+          .from("profile")
+          .select("*")
+          .eq("user_id", data.user.id)
+          .single();
+        localStorage.setItem("userRole", isProdileExist?.role);
+
+        if (!isProdileExist) {
+          const { data: profileData, error: profileError } = await supabase
+            .from("profile")
+            .insert({
+              user_id: data?.user?.id,
+              name: UserInfo.name,
+              address: UserInfo.address,
+              phone: UserInfo.phone,
+              email: formData.email,
+            })
+            .select();
+          // console.log("user reach here");
+
+          if (profileError) {
+            toast.error(profileError.message);
+            return;
+          } else {
+            console.log("Profile saved successfully:", profileData);
+            const userWithRole = profileData.find((user) => user.role);
+            // console.log(userWithRole);
+            localStorage.setItem("userRole", userWithRole.role);
+          }
+        }
+        Cookies.set("supatoken", supabaseToken);
         toast.success("User login successfully");
         router.push("/");
-      }
-      if (error) {
-        setLoginError(error.message);
-        toast.error(error.message);
+      } else {
+        setLoginError("Email not confirmed");
+        toast.error("Please verify email");
+        return;
       }
     } catch (error) {
       console.log(error);
@@ -49,16 +89,15 @@ const LoginPage = () => {
   };
   const handleResend = async () => {
     try {
-      const { data, error } = await supabase.auth.resend({
+      const {error } = await supabase.auth.resend({
         type: "signup",
         email: formData.email,
       });
-      console.log("here is resend ", data);
-      console.log(error);
+ 
       if (error) {
         toast.error(error.message);
       } else {
-        toast.success("Please verify email");
+        toast.success("Email sended  on you mail please verify");
       }
     } catch (error) {
       console.log(error);
@@ -70,7 +109,6 @@ const LoginPage = () => {
         <h2 className="text-2xl font-bold text-center mb-6">Welcome Back</h2>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Email */}
           <div>
             <label className="block text-sm font-medium mb-1">Email</label>
             <input
@@ -84,7 +122,6 @@ const LoginPage = () => {
             />
           </div>
 
-          {/* Password */}
           <div>
             <label className="block text-sm font-medium mb-1">Password</label>
             <input
@@ -98,7 +135,6 @@ const LoginPage = () => {
             />
           </div>
 
-          {/* Submit Button */}
           <button
             type="submit"
             className="w-full bg-[#154D71] text-white py-2 rounded-lg cursor-pointer hover:bg-[#1C6EA4] transition"

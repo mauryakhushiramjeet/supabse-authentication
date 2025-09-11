@@ -9,7 +9,7 @@ const ForgotPassword = () => {
     try {
       e.preventDefault();
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        // redirectTo: "http://localhost:3000/auth/reset-password",
+        redirectTo: "http://localhost:3000/auth/reset-password",
       });
       toast.success("Please verify email for password")
       console.log("forgot password error is :", error);
@@ -32,7 +32,7 @@ const ForgotPassword = () => {
           />
           <button
             type="submit"
-            className="w-full bg-[#154D71] text-white py-2 rounded-lg hover:bg-[#1C6EA4]"
+            className="w-full cursor-pointer bg-[#154D71] text-white py-2 rounded-lg hover:bg-[#1C6EA4]"
           >
             Send Reset Link
           </button>
