@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+@theme inline{
+  --background-image-form:url("/images/cloud.jpg");
+  --background-image-profile:url("/images/light3.jpg")
+}
 /* :root {
   --background: #ffffff;
   --foreground: #171717;

@@ -66,7 +66,7 @@ const AdminProfile = () => {
           phone: admin.phone,
         })
         .eq("user_id", profileId);
-    //   console.log(data);
+      //   console.log(data);
 
       if (error) {
         console.error("Update error:", error.message);
@@ -79,8 +79,8 @@ const AdminProfile = () => {
     }
   };
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-100 flex-col gap-5">
-      <div className="bg-white shadow-lg rounded-2xl p-6 w-96">
+    <div className="flex items-center justify-center min-h-screen bg-profile bg-center bg-cover py-10">
+      <div className="bg-gray-100 shadow-lg rounded-2xl p-6 px-10">
         <h2 className="text-xl font-bold text-center mb-4 text-[#154D71]">
           {admin.role == "admin" ? "Admin Profile" : "User Profile"}
         </h2>
@@ -151,15 +151,16 @@ const AdminProfile = () => {
             </div>
           )}
         </div>
+        <div className="w-full flex items-center justify-center">
+          <button
+            type="submit"
+            className="px-10 py-2 bg-[#154D71]/95 text-white rounded-md cursor-pointer hover:bg-[#154D71] transition"
+            onClick={() => handleUpdate()}
+          >
+            {isEdit ? "Save Changes" : "Edit"}
+          </button>
+        </div>
       </div>
-
-      <button
-        type="submit"
-        className="px-10 py-2 bg-blue-700 text-white rounded-md cursor-pointer hover:bg-blue-800 transition"
-        onClick={() => handleUpdate()}
-      >
-        {isEdit ? "Save Changes" : "Edit"}
-      </button>
     </div>
   );
 };

@@ -15,9 +15,7 @@ const EmailConfirmPage = () => {
         type: "signup",
         token_hash,
       });
-      // console.log("token is here", token_hash);
-
-      // console.log(data);
+      
       if (error) {
         console.log("verificatio error", error.message);
         toast.error(error.message);
